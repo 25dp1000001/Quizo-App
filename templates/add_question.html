@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Question</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-900 text-white">
+    <div class="container mx-auto px-6 py-8">
+      <div
+        class="max-w-2xl mx-auto bg-black border border-gray-700 p-6 rounded-lg shadow-md"
+      >
+        <h2 class="text-2xl font-semibold mb-4">
+          Add Question to {{ quiz.subject_name }} - {{ quiz.chapter_name }}
+        </h2>
+
+        <form method="POST">
+          <div class="mb-4">
+            <label class="block text-gray-300">Question Title:</label>
+            <input
+              type="text"
+              name="question_title"
+              required
+              class="w-full bg-gray-800 border border-gray-600 text-white p-2 rounded-md focus:outline-none focus:border-blue-400"
+            />
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-gray-300">Question Statement:</label>
+            <textarea
+              name="question_statement"
+              required
+              rows="3"
+              class="w-full bg-gray-800 border border-gray-600 text-white p-2 rounded-md focus:outline-none focus:border-blue-400"
+            ></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-gray-300">Options:</label>
+            <div class="grid grid-cols-2 gap-4">
+              {% for i in range(1, 5) %}
+              <div class="flex items-center space-x-2">
+                <input
+                  type="text"
+                  name="option_{{ i }}"
+                  required
+                  placeholder="Option {{ i }}"
+                  class="w-full bg-gray-800 border border-gray-600 text-white p-2 rounded-md focus:outline-none"
+                />
+                <input
+                  type="radio"
+                  name="correct_option"
+                  value="{{ i }}"
+                  required
+                />
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-md shadow-md transition"
+          >
+            Add Question
+          </button>
+        </form>
+
+        <a
+          href="{{ url_for('quiz_management') }}"
+          class="block text-center mt-4 text-gray-400 hover:text-white"
+        >
+          ← Back to Quiz Management
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

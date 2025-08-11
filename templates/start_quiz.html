@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start Quiz - Quiz Master</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="flex items-center justify-center min-h-screen bg-gradient-to-r from-blue-100 via-white to-blue-100"
+  >
+    <div class="w-full max-w-md bg-white rounded-lg shadow-lg p-6 sm:p-8">
+      <h1 class="text-3xl font-extrabold text-center text-gray-900 mb-6">
+        📝 Take the Quiz!
+      </h1>
+      <p class="text-lg font-medium text-gray-700 text-center mb-4">
+        Question <span class="text-blue-600">{{ current_question }}</span> of
+        <span class="text-blue-600">{{ total_questions }}</span>
+      </p>
+
+      <div
+        class="text-center text-lg font-semibold text-gray-800 bg-red-100 py-2 px-4 rounded-md mb-6"
+      >
+        Time Remaining:
+        <span id="timer" class="text-red-600 text-xl">
+          {{ duration // 60 }}:{{ "%02d"|format(duration % 60) }}
+        </span>
+      </div>
+
+      <form method="POST">
+        <div class="mb-6">
+          <p
+            class="text-lg font-semibold text-gray-800 border-b border-gray-300 pb-2"
+          >
+            {{ question.question_statement }}
+          </p>
+        </div>
+
+        <ul class="space-y-4">
+          {% for key, option in question_options.items() %}
+          <li>
+            <label
+              class="flex items-center space-x-3 text-gray-700 hover:text-gray-900 transition"
+            >
+              <input
+                type="radio"
+                name="selected_option"
+                value="{{ key }}"
+                required
+                class="w-5 h-5 text-blue-600 border-gray-300 focus:ring focus:ring-blue-300"
+              />
+              <span class="text-lg font-medium">{{ option }}</span>
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <div class="flex flex-col sm:flex-row sm:space-x-4 mt-6">
+          {% if is_last_question %}
+
+          <button
+            name="action"
+            value="submit_quiz"
+            type="submit"
+            class="w-full py-2 text-lg font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-offset-2"
+          >
+            Submit Quiz
+          </button>
+          {% else %}
+
+          <button
+            name="action"
+            value="save_and_next"
+            type="submit"
+            class="w-full py-2 text-lg font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+          >
+            Save and Next
+          </button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <script>
+      let duration = {{ duration }};
+
+      function updateTimer() {
+          const timerElement = document.getElementById("timer");
+
+          if (duration > 0) {
+              let minutes = Math.floor(duration / 60);
+              let seconds = duration % 60;
+              timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, "0")}`;
+              duration--;
+          } else {
+              alert("Time's up! Redirecting to results...");
+              window.location.href = "{{ url_for('quiz_results', quiz_id=quiz_id) }}";
+          }
+      }
+
+
+      setInterval(updateTimer, 1000);
+
+      updateTimer();
+    </script>
+  </body>
+</html>

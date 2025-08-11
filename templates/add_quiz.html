@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+      <h2 class="text-xl font-semibold mb-4">Add New Quiz</h2>
+
+      <form action="{{ url_for('add_quiz') }}" method="POST">
+        
+        <label class="block text-gray-700">Select Chapter</label>
+        <select
+          name="chapter_id"
+          required
+          class="w-full px-3 py-2 border rounded-lg mb-4"
+        >
+          <option value="" disabled selected>Select a chapter</option>
+          {% for chapter in chapters %}
+          <option value="{{ chapter.id }}">{{ chapter.name }}</option>
+          {% endfor %}
+        </select>
+
+        
+        <label class="block text-gray-700">Date</label>
+        <input
+          type="date"
+          name="date_of_quiz"
+          required
+          class="w-full px-3 py-2 border rounded-lg mb-4"
+          min="{{ current_date }}"
+        />
+
+       
+        <label class="block text-gray-700">Duration (minutes)</label>
+        <input
+          type="number"
+          name="time_duration"
+          required
+          class="w-full px-3 py-2 border rounded-lg mb-4"
+          min="1"
+        />
+
+        
+        <button
+          type="submit"
+          class="w-full bg-gray-900 text-white py-2 rounded-md hover:bg-gray-700"
+        >
+          Save
+        </button>
+      </form>
+
+  
+      <a
+        href="{{ url_for('admin_dashboard') }}"
+        class="block mt-3 text-center text-gray-600 hover:text-gray-900"
+      >
+        ← Back to Dashboard
+      </a>
+    </div>
+
+    <script>
+      
+      document.addEventListener("DOMContentLoaded", function () {
+        let today = new Date().toISOString().split("T")[0];
+        document
+          .querySelector("[name='date_of_quiz']")
+          .setAttribute("min", today);
+      });
+    </script>
+  </body>
+</html>

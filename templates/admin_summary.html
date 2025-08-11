@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Summary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Roboto", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 text-gray-900">
+    <!-- Header -->
+    <header
+      class="bg-gray-900 text-white py-3 px-6 flex justify-between items-center shadow-md"
+    >
+      <nav class="flex space-x-6">
+        <a
+          href="{{ url_for('admin_dashboard') }}"
+          class="text-gray-300 text-sm hover:text-white transition"
+          >Home</a
+        >
+        <a
+          href="{{ url_for('quiz_management') }}"
+          class="text-gray-300 text-sm hover:text-white transition"
+          >Quiz</a
+        >
+        <a
+          href="{{ url_for('admin_summary') }}"
+          class="text-gray-300 text-sm hover:text-white transition"
+          >Summary</a
+        >
+        <a
+          href="{{ url_for('logout') }}"
+          class="text-red-400 text-sm hover:text-red-300 transition"
+          >Logout</a
+        >
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        <input
+          type="text"
+          placeholder="Search..."
+          class="bg-gray-800 text-white px-4 py-2 text-sm rounded-lg focus:outline-none"
+        />
+        <span class="text-gray-300 text-sm">Welcome, Admin</span>
+      </div>
+    </header>
+
+   
+    <main class="container mx-auto px-6 py-8">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">
+        📊 Performance Summary
+      </h2>
+
+     
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mb-8">
+        <div class="p-4 bg-gray-800 text-white rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">🏆 Best Score</h3>
+          <p class="text-3xl font-bold">{{ best_score }}</p>
+        </div>
+        <div class="p-4 bg-gray-800 text-white rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">📋 Total Attempts</h3>
+          <p class="text-3xl font-bold">{{ total_attempts }}</p>
+        </div>
+        <div class="p-4 bg-gray-800 text-white rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">📈 Average Score</h3>
+          <p class="text-3xl font-bold">{{ avg_score }}</p>
+        </div>
+      </div>
+
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        
+        <div class="p-4 bg-gray-900 text-white rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">🏅 Top Scores by Subject</h3>
+          <canvas id="topScoresChart"></canvas>
+        </div>
+
+        
+        <div class="p-4 bg-gray-900 text-white rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">📊 Attempts per Subject</h3>
+          <canvas id="attemptsChart"></canvas>
+        </div>
+      </div>
+
+      
+      <h3 class="text-xl font-semibold text-gray-700 mb-4">
+        👥 User Statistics
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for user_id, avg_score in user_avg_scores.items() %}
+        <div class="p-4 bg-gray-800 text-white rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">User ID: {{ user_id }}</h3>
+          <p>Average Score: {{ avg_score }}</p>
+          <p>Total Attempts: {{ user_attempts[user_id] }}</p>
+        </div>
+        {% else %}
+        <p class="text-center text-gray-500 col-span-full">
+          No user data available.
+        </p>
+        {% endfor %}
+      </div>
+    </main>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const subjectScores = JSON.parse("{{ subject_scores | safe }}");
+      const subjectAttempts = JSON.parse("{{ subject_attempts | safe }}");
+
+      // Top Scores Chart
+      new Chart(document.getElementById("topScoresChart"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(subjectScores), 
+          datasets: [
+            {
+              label: "Top Score",
+              data: Object.values(subjectScores), 
+              backgroundColor: "rgba(75, 192, 192, 0.5)",
+              borderColor: "rgba(75, 192, 192, 1)",
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+        },
+      });
+
+      
+      new Chart(document.getElementById("attemptsChart"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(subjectAttempts), 
+          datasets: [
+            {
+              label: "Attempts",
+              data: Object.values(subjectAttempts), 
+              backgroundColor: "rgba(255, 99, 132, 0.5)",
+              borderColor: "rgba(255, 99, 132, 1)",
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+        },
+      });
+    </script>
+  </body>
+</html>
